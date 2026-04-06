@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardioQI Manager | NABH 6th Edition | Cardiology</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #1a237e;
+    --navy-dark: #0d1257;
+    --navy-light: #283593;
+    --red: #c62828;
+    --red-light: #ef5350;
+    --green: #2e7d32;
+    --green-light: #4caf50;
+    --amber: #f57f17;
+    --amber-light: #ffa726;
+    --white: #ffffff;
+    --bg: #f0f2f8;
+    --card-bg: #ffffff;
+    --border: #dde3f0;
+    --text: #1a1f36;
+    --text-muted: #6b7280;
+    --sidebar-w: 260px;
+    --header-h: 64px;
+    --shadow: 0 2px 12px rgba(26,35,126,0.10);
+    --shadow-lg: 0 8px 32px rgba(26,35,126,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOGIN ─── */
+  #loginPage {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 50%, #3949ab 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: white;
+    border-radius: 16px;
+    padding: 48px 40px 36px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .login-logo .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--navy), var(--red));
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(26,35,126,0.3);
+  }
+  .login-logo h1 { font-size: 22px; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; }
+  .login-logo p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit; font-size: 14px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--navy); }
+  .btn-login {
+    width: 100%; padding: 13px;
+    background: var(--navy);
+    color: white; border: none;
+    border-radius: 8px; font-size: 15px;
+    font-weight: 600; cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn-login:hover { background: var(--navy-dark); }
+  .btn-login:active { transform: scale(0.99); }
+  .login-error { color: var(--red); font-size: 12px; margin-top: 8px; text-align: center; min-height: 18px; }
+  .demo-btn {
+    width: 100%; padding: 10px;
+    background: transparent; border: 2px dashed var(--border);
+    border-radius: 8px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
+    color: var(--text-muted); margin-top: 12px;
+    transition: all 0.2s;
+  }
+  .demo-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .demo-creds {
+    background: #f8f9ff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    display: none;
+    line-height: 1.9;
+  }
+  .hipaa-notice {
+    font-size: 11px; color: var(--text-muted);
+    text-align: center; margin-top: 20px;
+    line-height: 1.5; padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── APP SHELL ─── */
+  #appShell { display: none; min-height: 100vh; }
+
+  /* HEADER */
+  .app-header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: var(--navy);
+    display: flex; align-items: center;
+    padding: 0 20px;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .header-toggle {
+    background: none; border: none;
+    color: rgba(255,255,255,0.7); font-size: 22px;
+    cursor: pointer; padding: 6px; margin-right: 14px;
+    border-radius: 6px; transition: color 0.2s, background 0.2s;
+  }
+  .header-toggle:hover { color: white; background: rgba(255,255,255,0.1); }
+  .header-brand { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .header-brand .brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #ef5350, #c62828);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-brand .brand-text h2 { color: white; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-brand .brand-text p { color: rgba(255,255,255,0.6); font-size: 11px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .session-timer { font-size: 12px; color: rgba(255,255,255,0.6); font-family: 'IBM Plex Mono', monospace; }
+  .session-timer.warning { color: var(--amber-light); }
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 6px 14px 6px 6px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--red-light), var(--red));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: white; font-weight: 700;
+  }
+  .user-name { color: white; font-size: 13px; font-weight: 500; }
+  .btn-logout {
+    background: rgba(198,40,40,0.2); border: 1px solid rgba(198,40,40,0.4);
+    color: #ef9a9a; padding: 7px 14px; border-radius: 6px;
+    cursor: pointer; font-family: inherit; font-size: 12px;
+    font-weight: 600; transition: all 0.2s;
+  }
+  .btn-logout:hover { background: var(--red); color: white; border-color: var(--red); }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--navy-dark);
+    overflow-y: auto; overflow-x: hidden;
+    transition: width 0.3s cubic-bezier(0.4,0,0.2,1), transform 0.3s;
+    z-index: 90;
+    display: flex; flex-direction: column;
+  }
+  .sidebar.collapsed { width: 60px; }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+  .nav-section-label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: rgba(255,255,255,0.3);
+    padding: 18px 18px 6px;
+    white-space: nowrap; overflow: hidden;
+    transition: opacity 0.2s;
+  }
+  .sidebar.collapsed .nav-section-label { opacity: 0; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 18px;
+    cursor: pointer; color: rgba(255,255,255,0.65);
+    font-size: 13px; font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap; overflow: hidden;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: white; border-left-color: var(--red-light); }
+  .nav-item .nav-icon { font-size: 18px; flex-shrink: 0; width: 22px; text-align: center; }
+  .nav-item .nav-label { transition: opacity 0.2s; }
+  .sidebar.collapsed .nav-label { opacity: 0; pointer-events: none; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 11px; }
+
+  /* MAIN CONTENT */
+  .main-content {
+    margin-left: var(--sidebar-w);
+    margin-top: var(--header-h);
+    padding: 24px;
+    min-height: calc(100vh - var(--header-h));
+    transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .main-content.sidebar-collapsed { margin-left: 60px; }
+
+  /* PAGE */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-title h2 { font-size: 22px; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; }
+  .page-title p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* KPI GRID */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: white; border-radius: 12px;
+    padding: 20px; box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.blue::before { background: var(--navy); }
+  .kpi-card.green::before { background: var(--green-light); }
+  .kpi-card.red::before { background: var(--red-light); }
+  .kpi-card.amber::before { background: var(--amber-light); }
+  .kpi-card.purple::before { background: #7b1fa2; }
+  .kpi-card.teal::before { background: #00838f; }
+  .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 32px; font-weight: 700; color: var(--navy); margin: 8px 0 4px; letter-spacing: -1px; font-family: 'IBM Plex Mono', monospace; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+  .kpi-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 36px; opacity: 0.08; }
+
+  /* CHART GRID */
+  .chart-grid { display: grid; gap: 20px; }
+  .chart-grid-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-wrap { background: white; border-radius: 12px; padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .chart-wrap canvas { max-height: 280px; }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(90deg, #b71c1c, var(--red));
+    color: white; padding: 12px 20px;
+    border-radius: 10px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 4px 16px rgba(198,40,40,0.25);
+  }
+  .alert-banner.hidden { display: none; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #f5f7ff; padding: 10px 12px;
+    text-align: left; font-size: 11px;
+    font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid #f0f2f8; vertical-align: middle; }
+  tr:hover td { background: #fafbff; }
+  tr.row-green td { background: #f1f8f1; }
+  tr.row-amber td { background: #fffbf0; }
+  tr.row-red td { background: #fff5f5; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-amber { background: #fff8e1; color: #f57f17; }
+  .badge-red { background: #ffebee; color: #c62828; }
+  .badge-blue { background: #e8eaf6; color: #3949ab; }
+  .badge-gray { background: #f5f5f5; color: #616161; }
+  .badge-purple { background: #f3e5f5; color: #7b1fa2; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .fg { display: flex; flex-direction: column; gap: 5px; }
+  .fg label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .fg input, .fg select, .fg textarea {
+    padding: 9px 12px; border: 2px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 13px;
+    outline: none; transition: border-color 0.2s;
+    background: white;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--navy); }
+  .fg textarea { resize: vertical; min-height: 80px; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 9px 18px; border-radius: 8px;
+    font-family: inherit; font-size: 13px;
+    font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-dark); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #1b5e20; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #b71c1c; }
+  .btn-outline { background: white; color: var(--navy); border: 2px solid var(--border); }
+  .btn-outline:hover { border-color: var(--navy); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-amber:hover { background: #e65100; }
+
+  /* FILTERS BAR */
+  .filters-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .filters-bar select, .filters-bar input {
+    padding: 8px 12px; border: 2px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 13px;
+    outline: none; background: white;
+  }
+  .filters-bar select:focus, .filters-bar input:focus { border-color: var(--navy); }
+
+  /* HEATMAP */
+  .heatmap-table td { text-align: center; font-size: 11px; font-family: 'IBM Plex Mono', monospace; padding: 6px 8px; cursor: pointer; position: relative; }
+  .heatmap-table td.hm-green { background: #c8e6c9; color: #1b5e20; }
+  .heatmap-table td.hm-amber { background: #fff9c4; color: #f57f17; }
+  .heatmap-table td.hm-red { background: #ffcdd2; color: #b71c1c; }
+  .heatmap-table th { font-size: 10px; }
+  .heatmap-table .ind-name { text-align: left; font-size: 11px; font-weight: 600; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+
+  /* NABH Checklist */
+  .nabh-chapter { margin-bottom: 28px; }
+  .nabh-chapter-header {
+    background: var(--navy); color: white;
+    padding: 12px 16px; border-radius: 8px 8px 0 0;
+    font-weight: 700; font-size: 14px;
+    display: flex; justify-content: space-between;
+  }
+  .nabh-item {
+    display: grid; grid-template-columns: 80px 1fr 140px 160px 120px 110px;
+    gap: 12px; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    background: white; font-size: 12px;
+  }
+  .nabh-item:last-child { border-radius: 0 0 8px 8px; border-bottom: none; }
+  .nabh-item:nth-child(even) { background: #fafbff; }
+  .nabh-item select {
+    padding: 5px 8px; border: 2px solid var(--border);
+    border-radius: 6px; font-family: inherit; font-size: 12px; outline: none;
+  }
+  .nabh-item select:focus { border-color: var(--navy); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { background: #e8eaf6; border-radius: 8px; height: 10px; overflow: hidden; margin-top: 4px; }
+  .progress-bar-fill { height: 100%; border-radius: 8px; transition: width 0.6s ease; }
+
+  /* ADR FORM */
+  .adr-severity { display: flex; gap: 8px; }
+  .severity-btn {
+    flex: 1; padding: 8px; text-align: center; border-radius: 8px;
+    border: 2px solid var(--border); cursor: pointer; font-size: 12px;
+    font-weight: 600; transition: all 0.2s; background: white;
+  }
+  .severity-btn.active-mild { border-color: var(--green); background: #e8f5e9; color: var(--green); }
+  .severity-btn.active-moderate { border-color: var(--amber); background: #fff8e1; color: var(--amber); }
+  .severity-btn.active-severe { border-color: var(--red); background: #ffebee; color: var(--red); }
+
+  /* AUDIT TRAIL */
+  .audit-action { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 32px; }
+  .settings-section h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+
+  /* RADAR CHART */
+  .radar-wrap canvas { max-height: 320px; }
+
+  /* PREDICTIVE */
+  .pred-card {
+    padding: 16px 20px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    background: white;
+  }
+  .pred-card .pred-label { font-size: 13px; font-weight: 600; }
+  .pred-card .pred-value { font-size: 20px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .pred-card .pred-status { font-size: 13px; }
+
+  /* PRINT */
+  @media print {
+    .sidebar, .app-header, .no-print { display: none !important; }
+    .main-content { margin: 0 !important; padding: 20px !important; }
+    .card, .chart-wrap { box-shadow: none !important; border: 1px solid #ddd !important; }
+    .page { display: block !important; }
+    .page:not(.active) { display: none !important; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .chart-grid-3 { grid-template-columns: 1fr 1fr; }
+    .nabh-item { grid-template-columns: 60px 1fr 120px; }
+    .nabh-item .nabh-evidence, .nabh-item .nabh-qi, .nabh-item .nabh-date { display: none; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .main-content { margin-left: 0 !important; }
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f0f2f8; }
+  ::-webkit-scrollbar-thumb { background: #c5cae9; border-radius: 3px; }
+
+  /* TOOLTIP */
+  .tooltip-popup {
+    position: fixed; background: rgba(26,35,126,0.95);
+    color: white; padding: 8px 12px; border-radius: 8px;
+    font-size: 12px; pointer-events: none; z-index: 9999;
+    white-space: nowrap; display: none;
+  }
+
+  /* SESSION OVERLAY */
+  .session-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: none; align-items: center; justify-content: center; z-index: 9999;
+  }
+  .session-overlay.show { display: flex; }
+  .session-dialog {
+    background: white; border-radius: 16px; padding: 36px;
+    text-align: center; max-width: 380px; width: 90%;
+  }
+  .session-dialog h3 { font-size: 20px; font-weight: 700; color: var(--amber); margin-bottom: 12px; }
+  .session-dialog p { color: var(--text-muted); margin-bottom: 24px; }
+
+  /* HELP PAGE */
+  .help-section { margin-bottom: 24px; }
+  .help-section h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  .help-section p, .help-section li { color: var(--text-muted); line-height: 1.7; font-size: 13px; }
+  .help-section ul { padding-left: 20px; }
+
+  .trend-up { color: var(--green); }
+  .trend-down { color: var(--red); }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .text-muted { color: var(--text-muted); }
+  .text-sm { font-size: 12px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mt-16 { margin-top: 16px; }
+  .flex { display: flex; }
+  .gap-12 { gap: 12px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .wrap { flex-wrap: wrap; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 9998;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: white; border-radius: 16px; padding: 28px;
+    max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;
+  }
+  .modal-box h3 { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">❤️</div>
+      <h1>CardioQI Manager</h1>
+      <p>NABH 6th Edition · CDSCO Compliant · Cardiology QI System</p>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In to CardioQI</button>
+    <div class="login-error" id="loginError"></div>
+    <button class="demo-btn" onclick="toggleDemoCreds()">👁 View Demo Credentials</button>
+    <div class="demo-creds" id="demoCreds">
+      admin / Admin@123 → Administrator<br>
+      quality / Quality@123 → Quality Manager<br>
+      hod / Hod@123 → HOD Cardiology<br>
+      nurse / Nurse@123 → Nurse (Data Entry)<br>
+      auditor / Audit@123 → Auditor (Read-Only)
+    </div>
+    <div class="hipaa-notice">
+      🔒 This system contains confidential patient quality data.<br>
+      Unauthorized access is prohibited. All actions are logged.<br>
+      HIPAA / DISHA compliant data handling in effect.
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell">
+  <!-- HEADER -->
+  <header class="app-header">
+    <button class="header-toggle" onclick="toggleSidebar()" id="sidebarToggle">☰</button>
+    <div class="header-brand">
+      <div class="brand-icon">❤️</div>
+      <div class="brand-text">
+        <h2>CardioQI Manager</h2>
+        <p id="hospitalNameHeader">NABH 6th Edition | Cardiology Quality Indicators</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="session-timer" id="sessionTimer">Session: 30:00</span>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <span class="user-name" id="userNameDisplay">Admin</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">⏻ Logout</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('entry')" data-page="entry">
+      <span class="nav-icon">✏️</span><span class="nav-label">QI Entry</span>
+    </div>
+    <div class="nav-item" onclick="showPage('indicators')" data-page="indicators">
+      <span class="nav-icon">📋</span><span class="nav-label">Indicators List</span>
+    </div>
+    <div class="nav-section-label">Compliance</div>
+    <div class="nav-item" onclick="showPage('nabh')" data-page="nabh">
+      <span class="nav-icon">✅</span><span class="nav-label">NABH Tracker</span>
+    </div>
+    <div class="nav-item" onclick="showPage('cdsco')" data-page="cdsco">
+      <span class="nav-icon">💊</span><span class="nav-label">CDSCO Module</span>
+    </div>
+    <div class="nav-section-label">Insights</div>
+    <div class="nav-item" onclick="showPage('analytics')" data-page="analytics">
+      <span class="nav-icon">📈</span><span class="nav-label">Analytics</span>
+    </div>
+    <div class="nav-item" onclick="showPage('reports')" data-page="reports">
+      <span class="nav-icon">🗒️</span><span class="nav-label">Reports</span>
+    </div>
+    <div class="nav-section-label">System</div>
+    <div class="nav-item" onclick="showPage('audit')" data-page="audit">
+      <span class="nav-icon">🔍</span><span class="nav-label">Audit Trail</span>
+    </div>
+    <div class="nav-item" id="navSettings" onclick="showPage('settings')" data-page="settings">
+      <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+    </div>
+    <div class="nav-item" onclick="showPage('help')" data-page="help">
+      <span class="nav-icon">❓</span><span class="nav-label">Help / About</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>Dashboard</h2>
+          <p>CardioQI Manager | NABH 6th Edition | Cardiology Department · <span id="dashLastUpdated"></span></p>
+        </div>
+        <div class="no-print">
+          <button class="btn btn-outline" onclick="refreshDashboard()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="alert-banner hidden" id="alertBanner">⚠️ <strong>ALERT:</strong> <span id="alertText"></span></div>
+      <div class="kpi-grid" id="dashKpi"></div>
+      <div class="chart-grid chart-grid-2 mb-16" style="margin-bottom:20px">
+        <div class="chart-wrap">
+          <div class="card-title">📊 Monthly Compliance % (Last 6 Months)</div>
+          <canvas id="chartComplianceBar"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <div class="card-title">⏱ Door-to-Balloon Time Trend</div>
+          <canvas id="chartD2B"></canvas>
+        </div>
+      </div>
+      <div class="chart-grid chart-grid-3">
+        <div class="chart-wrap">
+          <div class="card-title">🔵 Status Distribution</div>
+          <canvas id="chartPie"></canvas>
+        </div>
+        <div class="chart-wrap" style="grid-column: span 2;">
+          <div class="card-title">📋 Recent QI Entries</div>
+          <div class="table-wrap">
+            <table id="dashRecentTable">
+              <thead><tr><th>Indicator</th><th>Month</th><th>Value</th><th>Target</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QI ENTRY -->
+    <div class="page" id="page-entry">
+      <div class="page-header">
+        <div class="page-title"><h2>Quality Indicator Entry</h2><p>Enter monthly QI data for Cardiology department</p></div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="fg">
+            <label>Indicator *</label>
+            <select id="entryIndicator" onchange="onIndicatorSelect()"></select>
+          </div>
+          <div class="fg">
+            <label>Department</label>
+            <input id="entryDept" value="Cardiology" readonly>
+          </div>
+          <div class="fg">
+            <label>Month *</label>
+            <select id="entryMonth">
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Year *</label>
+            <select id="entryYear">
+              <option>2025</option><option>2024</option><option>2023</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Numerator</label>
+            <input type="number" id="entryNumerator" placeholder="e.g., 42" oninput="calcValue()">
+          </div>
+          <div class="fg">
+            <label>Denominator</label>
+            <input type="number" id="entryDenominator" placeholder="e.g., 50" oninput="calcValue()">
+          </div>
+          <div class="fg">
+            <label>Calculated Value (%)</label>
+            <input type="text" id="entryValue" readonly style="background:#f5f7ff; font-weight:700;">
+          </div>
+          <div class="fg">
+            <label>Benchmark Target</label>
+            <input type="text" id="entryBenchmark" readonly style="background:#f5f7ff;">
+          </div>
+          <div class="fg">
+            <label>Status</label>
+            <input type="text" id="entryStatus" readonly style="background:#f5f7ff; font-weight:700;">
+          </div>
+          <div class="fg" style="grid-column: span 2;">
+            <label>Remarks</label>
+            <textarea id="entryRemarks" placeholder="Add clinical notes, actions taken, or observations..."></textarea>
+          </div>
+        </div>
+        <div class="mt-16 flex gap-12 wrap">
+          <button class="btn btn-primary" onclick="saveEntry()" id="btnSaveEntry">💾 Save Entry</button>
+          <button class="btn btn-outline" onclick="clearEntryForm()">✕ Clear</button>
+          <span style="font-size:12px; color:var(--text-muted); align-self:center;" id="entryEnteredBy"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDICATORS LIST -->
+    <div class="page" id="page-indicators">
+      <div class="page-header">
+        <div class="page-title"><h2>Indicators List & Table</h2><p>All QI entries with filters and export</p></div>
+        <div class="flex gap-12">
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="filters-bar">
+          <select id="filterMonth" onchange="renderIndicatorTable()"><option value="">All Months</option></select>
+          <select id="filterYear" onchange="renderIndicatorTable()"><option value="">All Years</option><option>2025</option><option>2024</option></select>
+          <select id="filterStatus" onchange="renderIndicatorTable()">
+            <option value="">All Statuses</option>
+            <option value="Compliant">Compliant</option>
+            <option value="Near Threshold">Near Threshold</option>
+            <option value="Breach">Breach</option>
+          </select>
+          <select id="filterIndicator" onchange="renderIndicatorTable()"><option value="">All Indicators</option></select>
+          <input type="text" id="filterSearch" placeholder="🔍 Search..." onkeyup="renderIndicatorTable()" style="min-width:160px;">
+        </div>
+        <div class="table-wrap">
+          <table id="indicatorTable">
+            <thead>
+              <tr>
+                <th>#</th><th>Indicator</th><th>Month/Year</th><th>Numerator</th><th>Denominator</th>
+                <th>Value</th><th>Target</th><th>Status</th><th>Entered By</th><th>Timestamp</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NABH TRACKER -->
+    <div class="page" id="page-nabh">
+      <div class="page-header">
+        <div class="page-title"><h2>NABH 6th Edition Compliance Tracker</h2><p>Standards checklist mapped to Cardiology QI</p></div>
+      </div>
+      <div class="kpi-grid" id="nabhKpi" style="grid-template-columns: repeat(auto-fit, minmax(160px,1fr));"></div>
+      <div id="nabhChapters"></div>
+    </div>
+
+    <!-- CDSCO MODULE -->
+    <div class="page" id="page-cdsco">
+      <div class="page-header">
+        <div class="page-title"><h2>CDSCO Compliance Module</h2><p>Adverse Drug Reaction Reporting & Medication QI</p></div>
+      </div>
+      <div class="chart-grid chart-grid-2" style="margin-bottom:24px;">
+        <div class="card">
+          <div class="card-title">🔴 CDSCO-Flagged Indicators</div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Indicator</th><th>Category</th><th>Latest Value</th><th>Target</th><th>Status</th></tr></thead>
+            <tbody id="cdscoIndTable"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 ADR Summary</div>
+          <canvas id="chartADR" style="max-height:200px;"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 ADR Reporting Form</div>
+        <div class="form-grid">
+          <div class="fg"><label>Drug Name *</label><input id="adrDrug" placeholder="e.g., Heparin"></div>
+          <div class="fg"><label>Patient ID (Anonymized) *</label><input id="adrPatient" placeholder="e.g., PT-2025-001"></div>
+          <div class="fg"><label>Reaction Description *</label><input id="adrReaction" placeholder="Describe adverse reaction"></div>
+          <div class="fg">
+            <label>Severity</label>
+            <div class="adr-severity">
+              <button class="severity-btn" id="sevMild" onclick="setSeverity('Mild')">Mild</button>
+              <button class="severity-btn" id="sevModerate" onclick="setSeverity('Moderate')">Moderate</button>
+              <button class="severity-btn" id="sevSevere" onclick="setSeverity('Severe')">Severe</button>
+            </div>
+          </div>
+          <div class="fg"><label>Date</label><input type="date" id="adrDate"></div>
+          <div class="fg"><label>Pharmacovigilance Ref</label><input id="adrRef" placeholder="e.g., PV-2025-042"></div>
+        </div>
+        <div class="mt-16"><button class="btn btn-primary" onclick="saveADR()">📋 Submit ADR Report</button></div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-title">📋 ADR Log</div>
+        <div class="table-wrap">
+          <table id="adrTable">
+            <thead><tr><th>Date</th><th>Drug</th><th>Patient ID</th><th>Reaction</th><th>Severity</th><th>Ref No.</th><th>Reported By</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div class="page-title"><h2>Analytics</h2><p>Comprehensive quality indicator analytics & insights</p></div>
+        <div class="flex gap-12 no-print">
+          <select id="analyticsFromMonth" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;outline:none;"></select>
+          <select id="analyticsToMonth" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;outline:none;"></select>
+          <button class="btn btn-primary btn-sm" onclick="buildAnalytics()">🔄 Refresh Charts</button>
+          <button class="btn btn-outline btn-sm" onclick="exportAnalyticsCSV()">📥 Download CSV</button>
+          <button class="btn btn-success btn-sm" onclick="window.print()">🖨 Export Report</button>
+        </div>
+      </div>
+
+      <!-- A. OVERVIEW KPIs -->
+      <div class="card-title" style="margin-bottom:12px;">A. OVERVIEW ANALYTICS</div>
+      <div class="kpi-grid" id="analyticsKpi"></div>
+
+      <!-- B. TREND CHARTS -->
+      <div class="card-title" style="margin:20px 0 12px;">B. TREND ANALYTICS (12-Month)</div>
+      <div class="chart-grid chart-grid-2" style="margin-bottom:20px;">
+        <div class="chart-wrap"><div class="card-title">Door-to-Balloon Time</div><canvas id="ac-d2b"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">Overall Compliance %</div><canvas id="ac-compliance"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">HAI Rate (CICU)</div><canvas id="ac-hai"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">Medication Error Rate</div><canvas id="ac-med"></canvas></div>
+        <div class="chart-wrap" style="grid-column:span 2;"><div class="card-title">Patient Satisfaction Score</div><canvas id="ac-sat"></canvas></div>
+      </div>
+
+      <!-- C. COMPARATIVE -->
+      <div class="card-title" style="margin-bottom:12px;">C. COMPARATIVE ANALYTICS</div>
+      <div class="chart-grid chart-grid-2" style="margin-bottom:20px;">
+        <div class="chart-wrap"><div class="card-title">Category-wise Compliance</div><canvas id="ac-category"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">Month-over-Month (Last 6 Months)</div><canvas id="ac-mom"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">🏆 Top 5 Best Performing</div><canvas id="ac-top5best"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">⚠️ Top 5 Worst Performing</div><canvas id="ac-top5worst"></canvas></div>
+      </div>
+
+      <!-- D. DISTRIBUTION -->
+      <div class="card-title" style="margin-bottom:12px;">D. DISTRIBUTION ANALYTICS</div>
+      <div class="chart-grid chart-grid-3" style="margin-bottom:20px;">
+        <div class="chart-wrap"><div class="card-title">Status Distribution</div><canvas id="ac-donut1"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">NABH Chapter Split</div><canvas id="ac-nabhpie"></canvas></div>
+        <div class="chart-wrap"><div class="card-title">CDSCO vs Non-CDSCO</div><canvas id="ac-cdscodonut"></canvas></div>
+      </div>
+
+      <!-- E. HEATMAP -->
+      <div class="card-title" style="margin-bottom:12px;">E. PERFORMANCE HEATMAP</div>
+      <div class="card" style="margin-bottom:20px; overflow-x:auto;">
+        <div class="table-wrap">
+          <table class="heatmap-table" id="heatmapTable">
+            <thead><tr id="heatmapHeader"></tr></thead>
+            <tbody id="heatmapBody"></tbody>
+          </table>
+        </div>
+        <p class="text-sm text-muted" style="margin-top:10px;">🟢 Target Met &nbsp; 🟡 Within 10% of Target &nbsp; 🔴 Breach</p>
+      </div>
+
+      <!-- F. PREDICTIVE -->
+      <div class="card-title" style="margin-bottom:12px;">F. PREDICTIVE INSIGHT PANEL</div>
+      <div class="card" style="margin-bottom:20px;">
+        <div id="predictivePanel"></div>
+        <p class="text-sm text-muted" style="margin-top:12px;">⚠️ Predictive values are based on historical trends only. Not for clinical decision making.</p>
+      </div>
+
+      <!-- G. NABH RADAR -->
+      <div class="card-title" style="margin-bottom:12px;">G. NABH COMPLIANCE ANALYTICS</div>
+      <div class="chart-grid chart-grid-2" style="margin-bottom:20px;">
+        <div class="chart-wrap radar-wrap"><div class="card-title">NABH Chapter Compliance Radar</div><canvas id="ac-radar"></canvas></div>
+        <div class="chart-wrap">
+          <div class="card-title">Chapter Progress (Current vs Previous Month)</div>
+          <div id="nabhProgressBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div class="page-title"><h2>Reports</h2><p>Monthly, department-wise, and indicator-wise reports</p></div>
+        <button class="btn btn-primary no-print" onclick="window.print()">🖨 Print Report</button>
+      </div>
+      <div class="card mb-16" style="margin-bottom:16px;">
+        <div class="card-title">Report Filters</div>
+        <div class="filters-bar">
+          <select id="rptMonth"><option value="">All Months</option></select>
+          <select id="rptYear"><option value="">All Years</option><option>2025</option><option>2024</option></select>
+          <select id="rptType">
+            <option value="monthly">Monthly Summary</option>
+            <option value="dept">Department-wise</option>
+            <option value="trend">Indicator Trend</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="generateReport()">📋 Generate</button>
+        </div>
+      </div>
+      <div class="card" id="reportOutput">
+        <div id="reportHeader" style="margin-bottom:20px;border-bottom:2px solid var(--navy);padding-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div>
+              <h2 style="color:var(--navy);font-size:20px;" id="rptHospitalName">Apollo Hospitals, Cardiology</h2>
+              <p style="color:var(--text-muted);font-size:13px;" id="rptSubtitle">Cardiology Department | Quality Indicator Report</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:12px;color:var(--text-muted);">Generated: <span id="rptDate"></span></p>
+              <p style="font-size:12px;color:var(--text-muted);">By: <span id="rptBy"></span></p>
+            </div>
+          </div>
+        </div>
+        <div id="reportContent"></div>
+      </div>
+    </div>
+
+    <!-- AUDIT TRAIL -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <div class="page-title"><h2>Audit Trail</h2><p>All system actions logged automatically (read-only)</p></div>
+      </div>
+      <div class="card">
+        <div class="filters-bar">
+          <input type="text" id="auditSearch" placeholder="🔍 Search logs..." onkeyup="renderAuditTable()" style="min-width:220px;">
+          <select id="auditFilterAction" onchange="renderAuditTable()">
+            <option value="">All Actions</option>
+            <option>Login</option><option>Logout</option><option>Data Entry</option>
+            <option>Edit</option><option>Delete</option><option>Report Generated</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="auditTable">
+            <thead><tr><th>#</th><th>Timestamp</th><th>User</th><th>Role</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title"><h2>Settings</h2><p>System configuration (Admin only)</p></div>
+      </div>
+      <div class="settings-section card" style="margin-bottom:20px;">
+        <h3>🏥 Hospital Settings</h3>
+        <div class="form-grid">
+          <div class="fg"><label>Hospital Name</label><input id="setHospitalName" value="Apollo Hospitals"></div>
+          <div class="fg"><label>Department</label><input value="Cardiology" readonly></div>
+        </div>
+        <button class="btn btn-primary mt-16" onclick="saveHospitalSettings()">💾 Save Settings</button>
+      </div>
+      <div class="settings-section card" style="margin-bottom:20px;">
+        <h3>🎯 Indicator Benchmarks</h3>
+        <div class="table-wrap">
+          <table id="benchmarkTable">
+            <thead><tr><th>Indicator</th><th>Target</th><th>Direction</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="settings-section card" style="margin-bottom:20px;">
+        <h3>👥 User Management</h3>
+        <div class="table-wrap">
+          <table id="userTable">
+            <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary mt-16" onclick="showAddUserModal()">+ Add User</button>
+      </div>
+      <div class="settings-section card" style="margin-bottom:20px;">
+        <h3>🔑 Change Password</h3>
+        <div class="form-grid" style="max-width:500px;">
+          <div class="fg"><label>Current Password</label><input type="password" id="oldPass"></div>
+          <div class="fg"><label>New Password</label><input type="password" id="newPass"></div>
+          <div class="fg"><label>Confirm New Password</label><input type="password" id="confirmPass"></div>
+        </div>
+        <button class="btn btn-primary mt-16" onclick="changePassword()">🔒 Update Password</button>
+        <span id="pwdMsg" style="margin-left:12px;font-size:12px;"></span>
+      </div>
+      <div class="settings-section card">
+        <h3>🔄 Demo Data</h3>
+        <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">Reset all data to factory demo state. This cannot be undone.</p>
+        <button class="btn btn-danger" onclick="resetDemoData()">⚠️ Reset to Demo Data</button>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div class="page" id="page-help">
+      <div class="page-header"><div class="page-title"><h2>Help & About</h2><p>User guide and system information</p></div></div>
+      <div class="chart-grid chart-grid-2">
+        <div>
+          <div class="card mb-16" style="margin-bottom:16px;">
+            <div class="card-title">📖 Module Guide</div>
+            <div class="help-section">
+              <h3>🏠 Dashboard</h3>
+              <p>Overview of all quality indicators with KPI cards, trend charts, and real-time alerts when indicators breach thresholds.</p>
+            </div>
+            <div class="divider"></div>
+            <div class="help-section">
+              <h3>✏️ QI Entry</h3>
+              <p>Enter monthly data for each indicator. Select indicator, enter numerator and denominator — the system auto-calculates percentage, compares against benchmark, and assigns a status (Compliant/Near Threshold/Breach).</p>
+            </div>
+            <div class="divider"></div>
+            <div class="help-section">
+              <h3>✅ NABH Tracker</h3>
+              <p>Track compliance against NABH 6th Edition standards across 5 chapters: QPS, COP, MOM, HIC, FMS. Update evidence and audit dates.</p>
+            </div>
+            <div class="divider"></div>
+            <div class="help-section">
+              <h3>💊 CDSCO Module</h3>
+              <p>Report and track Adverse Drug Reactions (ADRs). CDSCO-flagged indicators are highlighted. Submit ADR reports with severity grading.</p>
+            </div>
+            <div class="divider"></div>
+            <div class="help-section">
+              <h3>📈 Analytics</h3>
+              <p>Comprehensive analytics including 12-month trends, comparative charts, heatmap, predictive insights, and NABH radar analysis.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">ℹ️ About</div>
+            <div style="text-align:center; padding:20px 0;">
+              <div style="font-size:48px;margin-bottom:12px;">❤️</div>
+              <h2 style="color:var(--navy); font-size:24px; font-weight:700;">CardioQI Manager</h2>
+              <p style="color:var(--text-muted);margin:8px 0;">Version 1.0.0</p>
+              <div style="margin:20px 0;">
+                <span class="badge badge-blue">NABH 6th Edition</span>&nbsp;
+                <span class="badge badge-purple">CDSCO Compliant</span>&nbsp;
+                <span class="badge badge-green">HIPAA Ready</span>
+              </div>
+              <div style="background:#f5f7ff;border-radius:10px;padding:16px;margin-top:16px;text-align:left;">
+                <div class="flex justify-between" style="margin-bottom:8px;"><span class="text-muted text-sm">Framework</span><span style="font-size:13px;font-weight:600;">NABH 6th Edition (2023)</span></div>
+                <div class="flex justify-between" style="margin-bottom:8px;"><span class="text-muted text-sm">Regulation</span><span style="font-size:13px;font-weight:600;">CDSCO / PvPI</span></div>
+                <div class="flex justify-between" style="margin-bottom:8px;"><span class="text-muted text-sm">Indicators</span><span style="font-size:13px;font-weight:600;">15 Cardiology QIs</span></div>
+                <div class="flex justify-between" style="margin-bottom:8px;"><span class="text-muted text-sm">Data Storage</span><span style="font-size:13px;font-weight:600;">Browser localStorage</span></div>
+                <div class="flex justify-between"><span class="text-muted text-sm">License</span><span style="font-size:13px;font-weight:600;">© 2025 CardioQI</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SESSION OVERLAY -->
+<div class="session-overlay" id="sessionOverlay">
+  <div class="session-dialog">
+    <h3>⚠️ Session Expiring</h3>
+    <p>Your session will expire in <strong id="sessionCountdown">5:00</strong> due to inactivity. Click to stay logged in.</p>
+    <button class="btn btn-primary" onclick="extendSession()">🔄 Stay Logged In</button>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip-popup" id="tooltipPopup"></div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal-box">
+    <h3>Add New User</h3>
+    <div class="fg mb-16" style="margin-bottom:12px;"><label>Username</label><input id="newUsername"></div>
+    <div class="fg mb-16" style="margin-bottom:12px;"><label>Password</label><input type="password" id="newUserPass"></div>
+    <div class="fg mb-16" style="margin-bottom:12px;"><label>Role</label>
+      <select id="newUserRole">
+        <option>Admin</option><option>Quality Manager</option><option>HOD Cardiology</option><option>Nurse</option><option>Auditor</option>
+      </select>
+    </div>
+    <div class="flex gap-12 mt-16">
+      <button class="btn btn-primary" onclick="addUser()">Add User</button>
+      <button class="btn btn-outline" onclick="document.getElementById('addUserModal').classList.remove('show')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA DEFINITIONS
+// ═══════════════════════════════════════════════
+const INDICATORS = [
+  { id:1, name:"Door-to-Balloon Time ≤90 min (STEMI)", dept:"Cardiology", nabh:"COP", category:"Clinical", target:85, direction:"gte", cdsco:false },
+  { id:2, name:"STEMI Thrombolysis within 30 min", dept:"Cardiology", nabh:"COP", category:"Clinical", target:90, direction:"gte", cdsco:false },
+  { id:3, name:"30-Day Cardiac Readmission Rate", dept:"Cardiology", nabh:"QPS", category:"Clinical", target:5, direction:"lte", cdsco:false },
+  { id:4, name:"Cardiac Surgery Mortality Rate", dept:"Cardiology", nabh:"QPS", category:"Clinical", target:2, direction:"lte", cdsco:false },
+  { id:5, name:"Medication Error Rate (Cardiology)", dept:"Cardiology", nabh:"MOM", category:"CDSCO", target:0.5, direction:"lte", cdsco:true },
+  { id:6, name:"Patient Falls in Cardiology Ward", dept:"Cardiology", nabh:"QPS", category:"Safety", target:1, direction:"lte", cdsco:false },
+  { id:7, name:"HAI Rate — Cardiology ICU", dept:"Cardiology", nabh:"HIC", category:"Infection", target:2, direction:"lte", cdsco:false },
+  { id:8, name:"Consent Compliance Rate", dept:"Cardiology", nabh:"COP", category:"Compliance", target:98, direction:"gte", cdsco:false },
+  { id:9, name:"Adverse Drug Reaction Reporting Rate", dept:"Cardiology", nabh:"MOM", category:"CDSCO", target:95, direction:"gte", cdsco:true },
+  { id:10, name:"Echocardiography Turnaround Time ≤24hrs", dept:"Cardiology", nabh:"COP", category:"Operational", target:90, direction:"gte", cdsco:false },
+  { id:11, name:"Code Blue Response Time ≤3 min", dept:"Cardiology", nabh:"FMS", category:"Emergency", target:95, direction:"gte", cdsco:false },
+  { id:12, name:"Ventilator-Associated Pneumonia Rate (CICU)", dept:"Cardiology", nabh:"HIC", category:"Infection", target:2, direction:"lte", cdsco:false },
+  { id:13, name:"Patient Satisfaction Score (Cardiology)", dept:"Cardiology", nabh:"QPS", category:"Experience", target:85, direction:"gte", cdsco:false },
+  { id:14, name:"Incomplete Documentation Rate", dept:"Cardiology", nabh:"QPS", category:"Compliance", target:2, direction:"lte", cdsco:false },
+  { id:15, name:"Hand Hygiene Compliance Rate", dept:"Cardiology", nabh:"HIC", category:"Infection", target:90, direction:"gte", cdsco:false }
+];
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const DEMO_USERS = [
+  { username:"admin", password:"Admin@123", role:"Admin", active:true },
+  { username:"quality", password:"Quality@123", role:"Quality Manager", active:true },
+  { username:"hod", password:"Hod@123", role:"HOD Cardiology", active:true },
+  { username:"nurse", password:"Nurse@123", role:"Nurse", active:true },
+  { username:"auditor", password:"Audit@123", role:"Auditor", active:true }
+];
+
+// Realistic demo data - 6 months for all 15 indicators
+function generateDemoData() {
+  const data = [];
+  const baseValues = [
+    [88,87,85,82,86,89], // D2B
+    [92,91,93,90,88,91], // STEMI Thrombolysis
+    [4.2,4.5,4.8,5.1,4.9,4.6], // Readmission
+    [1.8,1.6,2.1,1.9,1.7,1.5], // Mortality
+    [0.42,0.38,0.45,0.51,0.48,0.40], // Med Error
+    [0.8,0.9,1.1,0.7,0.8,0.6], // Falls
+    [1.8,1.9,2.1,1.7,1.6,1.5], // HAI
+    [98.2,97.8,98.5,99.0,98.7,99.1], // Consent
+    [94.5,95.2,93.8,96.1,95.8,96.4], // ADR Reporting
+    [88,85,87,91,89,92], // Echo TAT
+    [96.2,95.8,94.5,97.1,96.8,97.3], // Code Blue
+    [1.9,2.1,1.8,1.6,1.7,1.4], // VAP
+    [84.5,85.2,83.8,86.1,85.9,87.2], // Satisfaction
+    [1.8,2.1,2.3,1.9,1.7,1.5], // Documentation
+    [91.2,89.8,88.5,92.1,93.4,94.1]  // Hand Hygiene
+  ];
+  const denoms = [50,45,200,180,2000,1000,500,300,200,120,150,100,250,450,600];
+  let id = 1;
+  const months = [1,2,3,4,5,6]; // Jan-Jun 2025
+  INDICATORS.forEach((ind, i) => {
+    months.forEach((m, mi) => {
+      const val = baseValues[i][mi];
+      const denom = denoms[i];
+      const num = Math.round(val * denom / 100);
+      data.push({
+        id: id++,
+        indicatorId: ind.id,
+        indicatorName: ind.name,
+        dept: "Cardiology",
+        month: m,
+        year: 2025,
+        numerator: num,
+        denominator: denom,
+        value: parseFloat(val.toFixed(2)),
+        target: ind.target,
+        direction: ind.direction,
+        status: getStatus(val, ind.target, ind.direction),
+        remarks: "Monthly review data - Apollo Hospitals Cardiology",
+        enteredBy: ["admin","quality","nurse","hod"][Math.floor(Math.random()*4)],
+        timestamp: new Date(2025, m-1, 10+mi).toISOString()
+      });
+    });
+  });
+  return data;
+}
+
+function getStatus(val, target, direction) {
+  if (direction === 'gte') {
+    if (val >= target) return 'Compliant';
+    if (val >= target * 0.9) return 'Near Threshold';
+    return 'Breach';
+  } else {
+    if (val <= target) return 'Compliant';
+    if (val <= target * 1.1) return 'Near Threshold';
+    return 'Breach';
+  }
+}
+
+// NABH Standards
+const NABH_STANDARDS = [
+  { chapter:"QPS", code:"QPS.1", desc:"Quality improvement plan with defined indicators", evidence:"QI plan document", qi:"Overall Compliance %" },
+  { chapter:"QPS", code:"QPS.2", desc:"Sentinel event reporting and analysis", evidence:"Sentinel event register", qi:"Patient Falls, Mortality Rate" },
+  { chapter:"QPS", code:"QPS.3", desc:"Patient safety goals monitoring", evidence:"Safety goal evidence files", qi:"Patient Falls, Hand Hygiene" },
+  { chapter:"QPS", code:"QPS.4", desc:"Clinical outcome indicators tracked", evidence:"Monthly QI reports", qi:"Readmission, Mortality" },
+  { chapter:"COP", code:"COP.1", desc:"Informed consent documentation", evidence:"Consent form audit records", qi:"Consent Compliance Rate" },
+  { chapter:"COP", code:"COP.2", desc:"Clinical pathways for acute cardiac care", evidence:"STEMI pathway document", qi:"D2B Time, STEMI Thrombolysis" },
+  { chapter:"COP", code:"COP.3", desc:"Patient identification and verification", evidence:"ID band audit", qi:"Consent Compliance" },
+  { chapter:"COP", code:"COP.4", desc:"Timely diagnostic services", evidence:"Echo turnaround records", qi:"Echo TAT" },
+  { chapter:"MOM", code:"MOM.1", desc:"Medication reconciliation process", evidence:"Reconciliation records", qi:"Medication Error Rate" },
+  { chapter:"MOM", code:"MOM.2", desc:"High alert medication protocols", evidence:"HAM policy & audits", qi:"Medication Error Rate" },
+  { chapter:"MOM", code:"MOM.3", desc:"ADR monitoring and reporting", evidence:"PvPI reports, ADR log", qi:"ADR Reporting Rate" },
+  { chapter:"HIC", code:"HIC.1", desc:"Hand hygiene compliance monitoring", evidence:"Hand hygiene audit sheets", qi:"Hand Hygiene Rate" },
+  { chapter:"HIC", code:"HIC.2", desc:"HAI surveillance program", evidence:"HAI surveillance reports", qi:"HAI Rate, VAP Rate" },
+  { chapter:"HIC", code:"HIC.3", desc:"Sterile technique compliance in procedures", evidence:"Procedure audit records", qi:"HAI Rate" },
+  { chapter:"FMS", code:"FMS.1", desc:"Emergency response drills", evidence:"Mock code blue records", qi:"Code Blue Response" },
+  { chapter:"FMS", code:"FMS.2", desc:"Medical equipment maintenance", evidence:"CMMS logs", qi:"Echo TAT" },
+];
+
+// ═══════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════
+let currentUser = null;
+let sidebarCollapsed = false;
+let sessionTimer = null;
+let sessionSeconds = 1800; // 30 min
+let loginAttempts = {};
+let chartInstances = {};
+let adrSeverity = 'Moderate';
+
+// ═══════════════════════════════════════════════
+// localStorage HELPERS
+// ═══════════════════════════════════════════════
+function ls(key, val) {
+  if (val === undefined) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; }
+  }
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function sanitize(str) {
+  if (typeof str !== 'string') return str;
+  return str.replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#x27;'}[c]));
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+  // Load users
+  if (!ls('cqi_users')) ls('cqi_users', DEMO_USERS);
+  // Load demo data
+  if (!ls('cqi_entries')) ls('cqi_entries', generateDemoData());
+  if (!ls('cqi_adr')) ls('cqi_adr', []);
+  if (!ls('cqi_audit')) ls('cqi_audit', []);
+  if (!ls('cqi_nabh')) ls('cqi_nabh', NABH_STANDARDS.map(s => ({...s, status:'Compliant', lastAudit:'2025-03-15'})));
+  if (!ls('cqi_hospital')) ls('cqi_hospital', 'Apollo Hospitals');
+  if (!ls('cqi_attempts')) ls('cqi_attempts', {});
+
+  // Populate entry form
+  populateEntryForm();
+  populateFilters();
+
+  // Enter key on login
+  document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('loginUser').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+}
+
+// ═══════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════
+function toggleDemoCreds() {
+  const el = document.getElementById('demoCreds');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+
+  const attempts = ls('cqi_attempts') || {};
+  if ((attempts[u] || 0) >= 5) {
+    errEl.textContent = '🔒 Account locked after 5 failed attempts. Contact Admin.';
+    return;
+  }
+
+  const users = ls('cqi_users') || DEMO_USERS;
+  const user = users.find(x => x.username === u && x.password === p && x.active);
+
+  if (!user) {
+    attempts[u] = (attempts[u] || 0) + 1;
+    ls('cqi_attempts', attempts);
+    const rem = 5 - (attempts[u] || 0);
+    errEl.textContent = `Invalid credentials. ${rem} attempts remaining.`;
+    return;
+  }
+
+  attempts[u] = 0;
+  ls('cqi_attempts', attempts);
+  currentUser = user;
+  ls('cqi_session', user);
+
+  logAudit('Login', `User logged in successfully`);
+
+  // Setup UI
+  document.getElementById('userAvatar').textContent = u[0].toUpperCase();
+  document.getElementById('userNameDisplay').textContent = `${u} (${user.role})`;
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+
+  // Role restrictions
+  if (user.role === 'Auditor' || user.role === 'Nurse') {
+    document.getElementById('navSettings').style.display = 'none';
+  }
+  if (user.role === 'Nurse') {
+    // Only entry access - simplified
+  }
+
+  const hn = ls('cqi_hospital') || 'Apollo Hospitals';
+  document.getElementById('hospitalNameHeader').textContent = `${hn} | NABH 6th Edition | Cardiology Quality Indicators`;
+  document.getElementById('rptHospitalName').textContent = `${hn}, Cardiology`;
+  document.getElementById('setHospitalName').value = hn;
+
+  startSessionTimer();
+  showPage('dashboard');
+}
+
+function doLogout() {
+  logAudit('Logout', 'User logged out');
+  currentUser = null;
+  clearInterval(sessionTimer);
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('sessionOverlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+// SESSION TIMER
+// ═══════════════════════════════════════════════
+function startSessionTimer() {
+  sessionSeconds = 1800;
+  clearInterval(sessionTimer);
+  sessionTimer = setInterval(() => {
+    sessionSeconds--;
+    const m = Math.floor(sessionSeconds/60);
+    const s = sessionSeconds%60;
+    const el = document.getElementById('sessionTimer');
+    el.textContent = `Session: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if (sessionSeconds <= 300 && sessionSeconds > 0) {
+      el.classList.add('warning');
+      document.getElementById('sessionOverlay').classList.add('show');
+      document.getElementById('sessionCountdown').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }
+    if (sessionSeconds <= 0) {
+      clearInterval(sessionTimer);
+      document.getElementById('sessionOverlay').classList.remove('show');
+      doLogout();
+    }
+  }, 1000);
+
+  // Reset on activity
+  ['mousemove','keydown','click'].forEach(e => {
+    document.addEventListener(e, () => {
+      if(sessionSeconds > 300) sessionSeconds = 1800;
+    });
+  });
+}
+
+function extendSession() {
+  sessionSeconds = 1800;
+  document.getElementById('sessionOverlay').classList.remove('show');
+  document.getElementById('sessionTimer').classList.remove('warning');
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(name) {
+  // Role checks
+  if (name === 'settings' && currentUser?.role !== 'Admin') return;
+  if (name === 'entry' && currentUser?.role === 'Auditor') {
+    alert('Auditors have read-only access.'); return;
+  }
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const pg = document.getElementById('page-' + name);
+  if (pg) pg.classList.add('active');
+
+  const nav = document.querySelector(`[data-page="${name}"]`);
+  if (nav) nav.classList.add('active');
+
+  // Initialize pages
+  if (name === 'dashboard') refreshDashboard();
+  if (name === 'indicators') renderIndicatorTable();
+  if (name === 'nabh') renderNABH();
+  if (name === 'cdsco') renderCDSCO();
+  if (name === 'analytics') buildAnalytics();
+  if (name === 'reports') initReports();
+  if (name === 'audit') renderAuditTable();
+  if (name === 'settings') renderSettings();
+}
+
+function toggleSidebar() {
+  sidebarCollapsed = !sidebarCollapsed;
+  const sb = document.getElementById('sidebar');
+  const mc = document.getElementById('mainContent');
+  sb.classList.toggle('collapsed', sidebarCollapsed);
+  mc.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+}
+
+// ═══════════════════════════════════════════════
+// AUDIT TRAIL
+// ═══════════════════════════════════════════════
+function logAudit(action, details) {
+  const logs = ls('cqi_audit') || [];
+  logs.unshift({
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    user: currentUser?.username || 'system',
+    role: currentUser?.role || 'System',
+    action, details
+  });
+  ls('cqi_audit', logs.slice(0, 1000));
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function refreshDashboard() {
+  const entries = ls('cqi_entries') || [];
+  const now = new Date();
+  document.getElementById('dashLastUpdated').textContent = `Last updated: ${now.toLocaleString('en-IN')}`;
+
+  // Latest month
+  const latestMonth = Math.max(...entries.map(e => e.month));
+  const latestYear = Math.max(...entries.map(e => e.year));
+  const latest = entries.filter(e => e.month === latestMonth && e.year === latestYear);
+
+  const total = latest.length;
+  const compliant = latest.filter(e => e.status === 'Compliant').length;
+  const nearThresh = latest.filter(e => e.status === 'Near Threshold').length;
+  const breach = latest.filter(e => e.status === 'Breach').length;
+
+  // KPI Cards
+  document.getElementById('dashKpi').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-label">Total Indicators</div><div class="kpi-value">${total}</div><div class="kpi-sub">This month</div><div class="kpi-icon">📊</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Compliant</div><div class="kpi-value">${compliant}</div><div class="kpi-sub">${total?Math.round(compliant/total*100):0}% compliance</div><div class="kpi-icon">✅</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Near Threshold</div><div class="kpi-value">${nearThresh}</div><div class="kpi-sub">Requires attention</div><div class="kpi-icon">⚠️</div></div>
+    <div class="kpi-card red"><div class="kpi-label">In Breach</div><div class="kpi-value">${breach}</div><div class="kpi-sub">Immediate action needed</div><div class="kpi-icon">🔴</div></div>
+  `;
+
+  // Alert banner
+  if (breach > 0) {
+    const breachedNames = latest.filter(e=>e.status==='Breach').map(e=>e.indicatorName.substring(0,30)).join(', ');
+    document.getElementById('alertBanner').classList.remove('hidden');
+    document.getElementById('alertText').textContent = `${breach} indicator(s) in breach: ${breachedNames}`;
+  } else {
+    document.getElementById('alertBanner').classList.add('hidden');
+  }
+
+  // Bar chart - monthly compliance
+  const months6 = getLast6Months();
+  const complianceByMonth = months6.map(({m,y}) => {
+    const mes = entries.filter(e=>e.month===m&&e.year===y);
+    if(!mes.length) return 0;
+    return Math.round(mes.filter(e=>e.status==='Compliant').length/mes.length*100);
+  });
+
+  destroyChart('chartComplianceBar');
+  chartInstances['chartComplianceBar'] = new Chart(document.getElementById('chartComplianceBar'), {
+    type: 'bar',
+    data: {
+      labels: months6.map(({m,y}) => MONTHS[m-1]+' '+y),
+      datasets: [{
+        label: 'Compliance %',
+        data: complianceByMonth,
+        backgroundColor: complianceByMonth.map(v => v>=85?'rgba(46,125,50,0.7)':v>=70?'rgba(245,127,23,0.7)':'rgba(198,40,40,0.7)'),
+        borderRadius: 6
+      }]
+    },
+    options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{min:0,max:100,grid:{color:'#f0f2f8'}}}}
+  });
+
+  // D2B trend
+  const d2bEntries = entries.filter(e=>e.indicatorId===1);
+  const d2bByMonth = months6.map(({m,y}) => {
+    const e = d2bEntries.find(x=>x.month===m&&x.year===y);
+    return e ? e.value : null;
+  });
+
+  destroyChart('chartD2B');
+  chartInstances['chartD2B'] = new Chart(document.getElementById('chartD2B'), {
+    type: 'line',
+    data: {
+      labels: months6.map(({m,y}) => MONTHS[m-1]+' '+y),
+      datasets: [
+        { label:'D2B %', data:d2bByMonth, borderColor:'#1a237e', backgroundColor:'rgba(26,35,126,0.08)', fill:true, tension:0.4, pointRadius:5 },
+        { label:'Target (85%)', data:Array(6).fill(85), borderColor:'#c62828', borderDash:[6,4], borderWidth:2, pointRadius:0 }
+      ]
+    },
+    options: { responsive:true, plugins:{legend:{position:'top'}}, scales:{y:{min:60,max:100,grid:{color:'#f0f2f8'}}}}
+  });
+
+  // Pie
+  destroyChart('chartPie');
+  chartInstances['chartPie'] = new Chart(document.getElementById('chartPie'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Compliant','Near Threshold','Breach'],
+      datasets: [{ data:[compliant,nearThresh,breach], backgroundColor:['#2e7d32','#f57f17','#c62828'], hoverOffset:4 }]
+    },
+    options: { responsive:true, plugins:{legend:{position:'bottom'}}, cutout:'60%' }
+  });
+
+  // Recent table
+  const recent = entries.slice().sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp)).slice(0,8);
+  const tbody = document.querySelector('#dashRecentTable tbody');
+  tbody.innerHTML = recent.map(e => `
+    <tr class="row-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sanitize(e.indicatorName.substring(0,40))}</td>
+      <td>${MONTHS[e.month-1]} ${e.year}</td>
+      <td style="font-weight:700;font-family:'IBM Plex Mono',monospace;">${e.value}%</td>
+      <td>${e.direction==='gte'?'≥':'≤'}${e.target}%</td>
+      <td><span class="badge badge-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">${e.status}</span></td>
+    </tr>`).join('');
+}
+
+function getLast6Months() {
+  const now = new Date();
+  const res = [];
+  for(let i=5;i>=0;i--) {
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    res.push({m: d.getMonth()+1, y: d.getFullYear()});
+  }
+  return res;
+}
+
+function getLast12Months() {
+  const now = new Date();
+  const res = [];
+  for(let i=11;i>=0;i--) {
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    res.push({m: d.getMonth()+1, y: d.getFullYear()});
+  }
+  return res;
+}
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+// ═══════════════════════════════════════════════
+// QI ENTRY
+// ═══════════════════════════════════════════════
+function populateEntryForm() {
+  const sel = document.getElementById('entryIndicator');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Indicator --</option>' +
+    INDICATORS.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+
+  const now = new Date();
+  document.getElementById('entryMonth').value = now.getMonth()+1;
+  document.getElementById('entryYear').value = now.getFullYear();
+  document.getElementById('entryEnteredBy').textContent = '';
+}
+
+function onIndicatorSelect() {
+  const id = parseInt(document.getElementById('entryIndicator').value);
+  const ind = INDICATORS.find(i => i.id === id);
+  if (!ind) return;
+  document.getElementById('entryBenchmark').value = `${ind.direction==='gte'?'≥':'≤'}${ind.target}%`;
+  calcValue();
+}
+
+function calcValue() {
+  const num = parseFloat(document.getElementById('entryNumerator').value);
+  const den = parseFloat(document.getElementById('entryDenominator').value);
+  if (!isNaN(num) && !isNaN(den) && den > 0) {
+    const val = parseFloat((num/den*100).toFixed(2));
+    document.getElementById('entryValue').value = val + '%';
+    const id = parseInt(document.getElementById('entryIndicator').value);
+    const ind = INDICATORS.find(i => i.id === id);
+    if (ind) {
+      const st = getStatus(val, ind.target, ind.direction);
+      const stEl = document.getElementById('entryStatus');
+      stEl.value = st;
+      stEl.style.color = st==='Compliant'?'#2e7d32':st==='Near Threshold'?'#f57f17':'#c62828';
+    }
+  }
+}
+
+function saveEntry() {
+  if (currentUser?.role === 'Auditor') { alert('Auditors have read-only access.'); return; }
+  const indId = parseInt(document.getElementById('entryIndicator').value);
+  if (!indId) { alert('Please select an indicator.'); return; }
+  const num = parseFloat(document.getElementById('entryNumerator').value);
+  const den = parseFloat(document.getElementById('entryDenominator').value);
+  if (isNaN(num)||isNaN(den)||den<=0) { alert('Please enter valid numerator and denominator.'); return; }
+
+  const ind = INDICATORS.find(i=>i.id===indId);
+  const val = parseFloat((num/den*100).toFixed(2));
+  const month = parseInt(document.getElementById('entryMonth').value);
+  const year = parseInt(document.getElementById('entryYear').value);
+
+  const entries = ls('cqi_entries') || [];
+  const entry = {
+    id: Date.now(),
+    indicatorId: indId,
+    indicatorName: ind.name,
+    dept: "Cardiology",
+    month, year, numerator: num, denominator: den, value: val,
+    target: ind.target, direction: ind.direction,
+    status: getStatus(val, ind.target, ind.direction),
+    remarks: sanitize(document.getElementById('entryRemarks').value),
+    enteredBy: currentUser.username,
+    timestamp: new Date().toISOString()
+  };
+  entries.push(entry);
+  ls('cqi_entries', entries);
+  logAudit('Data Entry', `Added ${ind.name} for ${MONTHS[month-1]} ${year}: ${val}%`);
+  alert('✅ Entry saved successfully!');
+  clearEntryForm();
+}
+
+function clearEntryForm() {
+  document.getElementById('entryIndicator').value = '';
+  document.getElementById('entryNumerator').value = '';
+  document.getElementById('entryDenominator').value = '';
+  document.getElementById('entryValue').value = '';
+  document.getElementById('entryBenchmark').value = '';
+  document.getElementById('entryStatus').value = '';
+  document.getElementById('entryRemarks').value = '';
+}
+
+// ═══════════════════════════════════════════════
+// INDICATORS TABLE
+// ═══════════════════════════════════════════════
+function populateFilters() {
+  const fMonth = document.getElementById('filterMonth');
+  if (fMonth) {
+    fMonth.innerHTML = '<option value="">All Months</option>' + MONTH_NAMES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  }
+  const fInd = document.getElementById('filterIndicator');
+  if (fInd) {
+    fInd.innerHTML = '<option value="">All Indicators</option>' + INDICATORS.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+  }
+  const rMonth = document.getElementById('rptMonth');
+  if(rMonth) rMonth.innerHTML = '<option value="">All Months</option>' + MONTH_NAMES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+
+  // Analytics date range
+  const last12 = getLast12Months();
+  const aFrom = document.getElementById('analyticsFromMonth');
+  const aTo = document.getElementById('analyticsToMonth');
+  if(aFrom && aTo) {
+    const opts = last12.map(({m,y})=>`<option value="${y}-${m}">${MONTHS[m-1]} ${y}</option>`).join('');
+    aFrom.innerHTML = opts;
+    aTo.innerHTML = opts;
+    aTo.value = last12[last12.length-1].y+'-'+last12[last12.length-1].m;
+    aFrom.value = last12[0].y+'-'+last12[0].m;
+  }
+}
+
+function renderIndicatorTable() {
+  const entries = ls('cqi_entries') || [];
+  const fM = document.getElementById('filterMonth').value;
+  const fY = document.getElementById('filterYear').value;
+  const fS = document.getElementById('filterStatus').value;
+  const fI = document.getElementById('filterIndicator').value;
+  const fQ = document.getElementById('filterSearch').value.toLowerCase();
+
+  let filtered = entries.filter(e => {
+    if (fM && e.month!=fM) return false;
+    if (fY && e.year!=fY) return false;
+    if (fS && e.status!==fS) return false;
+    if (fI && e.indicatorId!=fI) return false;
+    if (fQ && !e.indicatorName.toLowerCase().includes(fQ) && !e.status.toLowerCase().includes(fQ)) return false;
+    return true;
+  }).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+
+  const tbody = document.querySelector('#indicatorTable tbody');
+  tbody.innerHTML = filtered.map((e,i) => `
+    <tr class="row-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">
+      <td>${i+1}</td>
+      <td style="max-width:220px;"><span title="${sanitize(e.indicatorName)}">${sanitize(e.indicatorName.substring(0,40))}${e.indicatorName.length>40?'...':''}</span></td>
+      <td>${MONTHS[e.month-1]} ${e.year}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;">${e.numerator}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;">${e.denominator}</td>
+      <td style="font-weight:700;font-family:'IBM Plex Mono',monospace;">${e.value}%</td>
+      <td>${e.direction==='gte'?'≥':'≤'}${e.target}%</td>
+      <td><span class="badge badge-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">${e.status}</span></td>
+      <td>${sanitize(e.enteredBy)}</td>
+      <td style="font-size:11px;color:var(--text-muted);">${new Date(e.timestamp).toLocaleDateString('en-IN')}</td>
+      <td>${currentUser?.role==='Admin'?`<button class="btn btn-danger btn-sm" onclick="deleteEntry(${e.id})">🗑</button>`:'—'}</td>
+    </tr>`).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:24px;">No entries found</td></tr>';
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  let entries = ls('cqi_entries') || [];
+  const entry = entries.find(e=>e.id===id);
+  entries = entries.filter(e=>e.id!==id);
+  ls('cqi_entries', entries);
+  logAudit('Delete', `Deleted entry: ${entry?.indicatorName} (${entry?.month}/${entry?.year})`);
+  renderIndicatorTable();
+}
+
+function exportCSV() {
+  const entries = ls('cqi_entries') || [];
+  const headers = ['ID','Indicator','Department','Month','Year','Numerator','Denominator','Value%','Target','Status','Entered By','Timestamp','Remarks'];
+  const rows = entries.map(e => [
+    e.id, `"${e.indicatorName}"`, e.dept, MONTHS[e.month-1], e.year,
+    e.numerator, e.denominator, e.value, e.target, e.status,
+    e.enteredBy, new Date(e.timestamp).toLocaleString('en-IN'), `"${e.remarks||''}"`
+  ]);
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  downloadFile(csv, 'CardioQI_Export.csv', 'text/csv');
+  logAudit('Report Generated', 'CSV export downloaded');
+}
+
+function downloadFile(content, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename;
+  a.click();
+}
+
+// ═══════════════════════════════════════════════
+// NABH TRACKER
+// ═══════════════════════════════════════════════
+function renderNABH() {
+  const standards = ls('cqi_nabh') || NABH_STANDARDS.map(s=>({...s,status:'Compliant',lastAudit:'2025-03-15'}));
+  const total = standards.length;
+  const compliant = standards.filter(s=>s.status==='Compliant').length;
+  const partial = standards.filter(s=>s.status==='Partial').length;
+  const nc = standards.filter(s=>s.status==='Non-Compliant').length;
+  const pct = Math.round(compliant/total*100);
+
+  document.getElementById('nabhKpi').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-label">Overall NABH %</div><div class="kpi-value">${pct}%</div><div class="kpi-sub">${compliant}/${total} standards</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Compliant</div><div class="kpi-value">${compliant}</div><div class="kpi-sub">Standards met</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Partial</div><div class="kpi-value">${partial}</div><div class="kpi-sub">In progress</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Non-Compliant</div><div class="kpi-value">${nc}</div><div class="kpi-sub">Action needed</div></div>
+  `;
+
+  const chapters = [...new Set(standards.map(s=>s.chapter))];
+  document.getElementById('nabhChapters').innerHTML = chapters.map(ch => {
+    const chStds = standards.filter(s=>s.chapter===ch);
+    const chPct = Math.round(chStds.filter(s=>s.status==='Compliant').length/chStds.length*100);
+    return `
+    <div class="nabh-chapter">
+      <div class="nabh-chapter-header">
+        <span>${ch} — ${chapterName(ch)}</span>
+        <span>${chPct}% Compliant (${chStds.filter(s=>s.status==='Compliant').length}/${chStds.length})</span>
+      </div>
+      <div style="background:white;border-radius:0 0 8px 8px;border:1px solid var(--border);border-top:none;">
+        <div style="display:grid;grid-template-columns:80px 1fr 150px 160px 120px 110px;gap:8px;padding:8px 16px;background:#f5f7ff;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">
+          <span>Code</span><span>Description</span><span>Status</span><span>Evidence Required</span><span>Linked QI</span><span>Last Audit</span>
+        </div>
+        ${chStds.map((s,idx) => `
+        <div style="display:grid;grid-template-columns:80px 1fr 150px 160px 120px 110px;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px;${idx%2===0?'background:white;':'background:#fafbff;'}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--navy);">${s.code}</span>
+          <span>${s.desc}</span>
+          <span>
+            <select style="padding:4px 8px;border:2px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;outline:none;" onchange="updateNABH('${s.code}','status',this.value)">
+              <option ${s.status==='Compliant'?'selected':''}>Compliant</option>
+              <option ${s.status==='Partial'?'selected':''}>Partial</option>
+              <option ${s.status==='Non-Compliant'?'selected':''}>Non-Compliant</option>
+            </select>
+          </span>
+          <span style="font-size:11px;color:var(--text-muted);">${s.evidence}</span>
+          <span style="font-size:11px;">${s.qi||'—'}</span>
+          <span style="font-size:11px;color:var(--text-muted);">${s.lastAudit||'—'}</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function chapterName(ch) {
+  return {QPS:'Quality & Patient Safety',COP:'Care of Patients',MOM:'Management of Medication',HIC:'Hospital Infection Control',FMS:'Facility Management & Safety'}[ch]||ch;
+}
+
+function updateNABH(code, field, val) {
+  const stds = ls('cqi_nabh');
+  const s = stds.find(x=>x.code===code);
+  if(s) s[field] = val;
+  ls('cqi_nabh', stds);
+  logAudit('Edit', `NABH ${code} ${field} changed to ${val}`);
+}
+
+// ═══════════════════════════════════════════════
+// CDSCO MODULE
+// ═══════════════════════════════════════════════
+function renderCDSCO() {
+  const entries = ls('cqi_entries') || [];
+  const cdscoInds = INDICATORS.filter(i=>i.cdsco);
+  const latest = {};
+  entries.forEach(e => {
+    const key = e.indicatorId;
+    if (!latest[key] || e.year*12+e.month > latest[key].year*12+latest[key].month)
+      latest[key] = e;
+  });
+
+  document.getElementById('cdscoIndTable').innerHTML = cdscoInds.map(ind => {
+    const e = latest[ind.id];
+    return `<tr>
+      <td>${ind.name.substring(0,35)}${ind.name.length>35?'...':''}</td>
+      <td><span class="badge badge-purple">${ind.category}</span></td>
+      <td style="font-weight:700;font-family:'IBM Plex Mono',monospace;">${e?e.value+'%':'—'}</td>
+      <td>${ind.direction==='gte'?'≥':'≤'}${ind.target}%</td>
+      <td>${e?`<span class="badge badge-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">${e.status}</span>`:'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // ADR chart
+  const adrs = ls('cqi_adr') || [];
+  const sev = {Mild:0,Moderate:0,Severe:0};
+  adrs.forEach(a => { if(sev[a.severity]!==undefined) sev[a.severity]++; });
+  destroyChart('chartADR');
+  chartInstances['chartADR'] = new Chart(document.getElementById('chartADR'), {
+    type: 'bar',
+    data: {
+      labels: ['Mild','Moderate','Severe'],
+      datasets: [{data:[sev.Mild,sev.Moderate,sev.Severe], backgroundColor:['#4caf50','#ffa726','#ef5350'], borderRadius:6}]
+    },
+    options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{stepSize:1}}} }
+  });
+
+  renderADRTable();
+  document.getElementById('adrDate').value = new Date().toISOString().split('T')[0];
+}
+
+function setSeverity(sev) {
+  adrSeverity = sev;
+  ['Mild','Moderate','Severe'].forEach(s => {
+    const btn = document.getElementById('sev'+s);
+    btn.className = 'severity-btn' + (s===sev?' active-'+s.toLowerCase():'');
+  });
+}
+
+function saveADR() {
+  if (currentUser?.role === 'Auditor') { alert('Auditors have read-only access.'); return; }
+  const drug = document.getElementById('adrDrug').value.trim();
+  const patient = document.getElementById('adrPatient').value.trim();
+  const reaction = document.getElementById('adrReaction').value.trim();
+  if (!drug||!patient||!reaction) { alert('Please fill all required fields.'); return; }
+
+  const adrs = ls('cqi_adr') || [];
+  adrs.unshift({
+    id: Date.now(),
+    drug: sanitize(drug), patientId: sanitize(patient),
+    reaction: sanitize(reaction), severity: adrSeverity,
+    date: document.getElementById('adrDate').value,
+    ref: sanitize(document.getElementById('adrRef').value),
+    reportedBy: currentUser.username,
+    timestamp: new Date().toISOString()
+  });
+  ls('cqi_adr', adrs);
+  logAudit('Data Entry', `ADR reported: ${drug} - ${adrSeverity}`);
+  document.getElementById('adrDrug').value='';
+  document.getElementById('adrPatient').value='';
+  document.getElementById('adrReaction').value='';
+  document.getElementById('adrRef').value='';
+  alert('✅ ADR Report submitted successfully!');
+  renderCDSCO();
+}
+
+function renderADRTable() {
+  const adrs = ls('cqi_adr') || [];
+  const tbody = document.querySelector('#adrTable tbody');
+  tbody.innerHTML = adrs.map(a=>`
+    <tr>
+      <td>${a.date||'—'}</td>
+      <td style="font-weight:600;">${sanitize(a.drug)}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;">${sanitize(a.patientId)}</td>
+      <td>${sanitize(a.reaction)}</td>
+      <td><span class="badge badge-${a.severity==='Mild'?'green':a.severity==='Moderate'?'amber':'red'}">${a.severity}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;">${sanitize(a.ref)||'—'}</td>
+      <td>${sanitize(a.reportedBy)}</td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px;">No ADR reports</td></tr>';
+}
+
+// ═══════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════
+function buildAnalytics() {
+  const entries = ls('cqi_entries') || [];
+  const months12 = getLast12Months();
+  const months6 = getLast6Months();
+
+  // Overview KPIs
+  const lastM = months12[months12.length-1];
+  const prevM = months12[months12.length-2];
+  const lastEntries = entries.filter(e=>e.month===lastM.m&&e.year===lastM.y);
+  const prevEntries = entries.filter(e=>e.month===prevM.m&&e.year===prevM.y);
+
+  const lastTotal = lastEntries.length || 1;
+  const lastCompliant = lastEntries.filter(e=>e.status==='Compliant').length;
+  const lastBreach = lastEntries.filter(e=>e.status==='Breach').length;
+  const lastNear = lastEntries.filter(e=>e.status==='Near Threshold').length;
+  const lastPct = Math.round(lastCompliant/lastTotal*100);
+
+  const prevTotal = prevEntries.length || 1;
+  const prevPct = Math.round(prevEntries.filter(e=>e.status==='Compliant').length/prevTotal*100);
+  const delta = lastPct - prevPct;
+
+  document.getElementById('analyticsKpi').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-label">Hospital QI Compliance</div><div class="kpi-value">${lastPct}%</div><div class="kpi-sub">${MONTHS[lastM.m-1]} ${lastM.y}</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Cardiology Compliance</div><div class="kpi-value">${lastPct}%</div><div class="kpi-sub">All 15 indicators</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Indicators Tracked</div><div class="kpi-value">15</div><div class="kpi-sub">Cardiology dept.</div></div>
+    <div class="kpi-card red"><div class="kpi-label">In Breach</div><div class="kpi-value">${lastBreach}</div><div class="kpi-sub">Current month</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Near Threshold</div><div class="kpi-value">${lastNear}</div><div class="kpi-sub">Needs attention</div></div>
+    <div class="kpi-card ${delta>=0?'green':'red'}"><div class="kpi-label">Month-over-Month</div><div class="kpi-value">${delta>=0?'↑':'↓'}${Math.abs(delta)}%</div><div class="kpi-sub">vs ${MONTHS[prevM.m-1]}</div></div>
+  `;
+
+  // Trend charts helper
+  function trendDataset(indId, months) {
+    return months.map(({m,y}) => {
+      const e = entries.find(x=>x.indicatorId===indId&&x.month===m&&x.year===y);
+      return e ? e.value : null;
+    });
+  }
+
+  function makeLineChart(id, labels, data, target, color='#1a237e') {
+    destroyChart(id);
+    chartInstances[id] = new Chart(document.getElementById(id), {
+      type:'line',
+      data:{
+        labels,
+        datasets:[
+          {label:'Actual',data,borderColor:color,backgroundColor:color+'15',fill:true,tension:0.4,pointRadius:4,spanGaps:true},
+          {label:'Target',data:Array(labels.length).fill(target),borderColor:'#c62828',borderDash:[6,4],borderWidth:2,pointRadius:0}
+        ]
+      },
+      options:{responsive:true,plugins:{legend:{position:'top'}},scales:{y:{grid:{color:'#f0f2f8'}}}}
+    });
+  }
+
+  const mLabels12 = months12.map(({m,y})=>MONTHS[m-1]+' '+y);
+  const mLabels6 = months6.map(({m,y})=>MONTHS[m-1]+' '+y);
+
+  makeLineChart('ac-d2b', mLabels12, trendDataset(1, months12), 85);
+  makeLineChart('ac-hai', mLabels12, trendDataset(7, months12), 2, '#e91e63');
+  makeLineChart('ac-med', mLabels12, trendDataset(5, months12), 0.5, '#ff6f00');
+  makeLineChart('ac-sat', mLabels12, trendDataset(13, months12), 85, '#00838f');
+
+  const compByMonth = months12.map(({m,y}) => {
+    const mes = entries.filter(e=>e.month===m&&e.year===y);
+    if(!mes.length) return null;
+    return Math.round(mes.filter(e=>e.status==='Compliant').length/mes.length*100);
+  });
+  makeLineChart('ac-compliance', mLabels12, compByMonth, 85, '#2e7d32');
+
+  // Category compliance bar
+  const categories = [...new Set(INDICATORS.map(i=>i.category))];
+  const catData = categories.map(cat => {
+    const inds = INDICATORS.filter(i=>i.category===cat).map(i=>i.id);
+    const catEntries = entries.filter(e=>inds.includes(e.indicatorId));
+    if(!catEntries.length) return 0;
+    return Math.round(catEntries.filter(e=>e.status==='Compliant').length/catEntries.length*100);
+  });
+  destroyChart('ac-category');
+  chartInstances['ac-category'] = new Chart(document.getElementById('ac-category'), {
+    type:'bar',
+    data:{labels:categories, datasets:[{label:'Compliance %',data:catData, backgroundColor:catData.map(v=>v>=85?'rgba(46,125,50,0.7)':v>=70?'rgba(245,127,23,0.7)':'rgba(198,40,40,0.7)'), borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:'#f0f2f8'}}}}
+  });
+
+  // MoM bar
+  destroyChart('ac-mom');
+  chartInstances['ac-mom'] = new Chart(document.getElementById('ac-mom'), {
+    type:'bar',
+    data:{labels:mLabels6, datasets:[{label:'Compliance %',data:months6.map(({m,y})=>{const mes=entries.filter(e=>e.month===m&&e.year===y);return mes.length?Math.round(mes.filter(e=>e.status==='Compliant').length/mes.length*100):0;}), backgroundColor:'rgba(26,35,126,0.6)', borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:'#f0f2f8'}}}}
+  });
+
+  // Best/Worst performers
+  const indPerf = INDICATORS.map(ind => {
+    const indEntries = entries.filter(e=>e.indicatorId===ind.id);
+    if(!indEntries.length) return {name:ind.name.substring(0,30), pct:0};
+    return {name:ind.name.substring(0,30)+'...', pct:Math.round(indEntries.filter(e=>e.status==='Compliant').length/indEntries.length*100)};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  const top5 = indPerf.slice(0,5);
+  const worst5 = indPerf.slice(-5).reverse();
+
+  destroyChart('ac-top5best');
+  chartInstances['ac-top5best'] = new Chart(document.getElementById('ac-top5best'), {
+    type:'bar',
+    data:{labels:top5.map(i=>i.name), datasets:[{data:top5.map(i=>i.pct), backgroundColor:'rgba(46,125,50,0.7)', borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{min:0,max:100}}}
+  });
+
+  destroyChart('ac-top5worst');
+  chartInstances['ac-top5worst'] = new Chart(document.getElementById('ac-top5worst'), {
+    type:'bar',
+    data:{labels:worst5.map(i=>i.name), datasets:[{data:worst5.map(i=>i.pct), backgroundColor:'rgba(198,40,40,0.7)', borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{min:0,max:100}}}
+  });
+
+  // Donut charts
+  const allEntries = entries;
+  const ac = allEntries.filter(e=>e.status==='Compliant').length;
+  const an = allEntries.filter(e=>e.status==='Near Threshold').length;
+  const ab = allEntries.filter(e=>e.status==='Breach').length;
+  destroyChart('ac-donut1');
+  chartInstances['ac-donut1'] = new Chart(document.getElementById('ac-donut1'), {
+    type:'doughnut',
+    data:{labels:['Compliant','Near Threshold','Breach'], datasets:[{data:[ac,an,ab], backgroundColor:['#2e7d32','#f57f17','#c62828'], hoverOffset:4}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'60%'}
+  });
+
+  const nabhChaps = ['QPS','COP','MOM','HIC','FMS'];
+  const nabhCounts = nabhChaps.map(ch => INDICATORS.filter(i=>i.nabh===ch).length);
+  destroyChart('ac-nabhpie');
+  chartInstances['ac-nabhpie'] = new Chart(document.getElementById('ac-nabhpie'), {
+    type:'pie',
+    data:{labels:nabhChaps, datasets:[{data:nabhCounts, backgroundColor:['#1a237e','#0288d1','#00838f','#2e7d32','#6a1b9a'], hoverOffset:4}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}}}
+  });
+
+  const cdscoInds = INDICATORS.filter(i=>i.cdsco).map(i=>i.id);
+  const cdscoEntries = entries.filter(e=>cdscoInds.includes(e.indicatorId));
+  const nonCdscoEntries = entries.filter(e=>!cdscoInds.includes(e.indicatorId));
+  destroyChart('ac-cdscodonut');
+  chartInstances['ac-cdscodonut'] = new Chart(document.getElementById('ac-cdscodonut'), {
+    type:'doughnut',
+    data:{labels:['CDSCO Compliant','CDSCO Breach','Non-CDSCO Compliant','Non-CDSCO Breach'],
+      datasets:[{data:[
+        cdscoEntries.filter(e=>e.status==='Compliant').length,
+        cdscoEntries.filter(e=>e.status!=='Compliant').length,
+        nonCdscoEntries.filter(e=>e.status==='Compliant').length,
+        nonCdscoEntries.filter(e=>e.status!=='Compliant').length
+      ], backgroundColor:['#2e7d32','#c62828','#0288d1','#e65100'], hoverOffset:4}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'55%'}
+  });
+
+  // Heatmap
+  buildHeatmap(entries, months6);
+
+  // Predictive
+  buildPredictive(entries);
+
+  // Radar
+  buildRadar(entries);
+}
+
+function buildHeatmap(entries, months6) {
+  const hdr = document.getElementById('heatmapHeader');
+  const hdrLabels = ['Indicator', ...months6.map(({m,y})=>MONTHS[m-1]+' '+y)];
+  hdr.innerHTML = hdrLabels.map(l=>`<th style="padding:8px;background:#f5f7ff;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;white-space:nowrap;">${l}</th>`).join('');
+
+  const body = document.getElementById('heatmapBody');
+  body.innerHTML = INDICATORS.map(ind => {
+    const cells = months6.map(({m,y}) => {
+      const e = entries.find(x=>x.indicatorId===ind.id&&x.month===m&&x.year===y);
+      if(!e) return `<td style="background:#f5f5f5;color:#999;text-align:center;">—</td>`;
+      const cls = e.status==='Compliant'?'hm-green':e.status==='Near Threshold'?'hm-amber':'hm-red';
+      return `<td class="${cls}" title="${ind.name}: ${e.value}% (Target: ${e.direction==='gte'?'≥':'≤'}${e.target}%)">${e.value}%</td>`;
+    });
+    return `<tr><td class="ind-name" style="padding:6px 10px;font-size:11px;font-weight:600;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #f0f2f8;" title="${ind.name}">${ind.name.substring(0,38)}${ind.name.length>38?'...':''}</td>${cells.join('')}</tr>`;
+  }).join('');
+}
+
+function buildPredictive(entries) {
+  const preds = [
+    {id:1, name:"Door-to-Balloon Time", target:85, direction:'gte'},
+    {indType:'compliance', name:"Overall Compliance %", target:85, direction:'gte'},
+    {id:5, name:"Medication Error Rate", target:0.5, direction:'lte'}
+  ];
+
+  const months6 = getLast6Months();
+
+  function linearProject(values) {
+    const valid = values.filter(v=>v!==null&&v!==undefined);
+    if(valid.length < 2) return valid[valid.length-1] || 0;
+    const n = valid.length;
+    const sumX = valid.reduce((_,__,i)=>_+i,0);
+    const sumY = valid.reduce((a,b)=>a+b,0);
+    const sumXY = valid.reduce((a,b,i)=>a+i*b,0);
+    const sumX2 = valid.reduce((a,_,i)=>a+i*i,0);
+    const slope = (n*sumXY - sumX*sumY)/(n*sumX2 - sumX*sumX);
+    const intercept = (sumY - slope*sumX)/n;
+    return parseFloat((intercept + slope*n).toFixed(2));
+  }
+
+  const html = preds.map(p => {
+    let values;
+    if(p.indType==='compliance') {
+      values = months6.map(({m,y}) => {
+        const mes = entries.filter(e=>e.month===m&&e.year===y);
+        return mes.length ? Math.round(mes.filter(e=>e.status==='Compliant').length/mes.length*100) : null;
+      });
+    } else {
+      values = months6.map(({m,y}) => {
+        const e = entries.find(x=>x.indicatorId===p.id&&x.month===m&&x.year===y);
+        return e ? e.value : null;
+      });
+    }
+    const pred = linearProject(values);
+    const st = getStatus(pred, p.target, p.direction);
+    const icon = st==='Compliant'?'✅ On Track':st==='Near Threshold'?'⚠️ At Risk':'🔴 Critical';
+    const clr = st==='Compliant'?'var(--green)':st==='Near Threshold'?'var(--amber)':'var(--red)';
+    return `<div class="pred-card">
+      <div><div class="pred-label">${p.name}</div><div class="text-sm text-muted">Target: ${p.direction==='gte'?'≥':'≤'}${p.target}%</div></div>
+      <div style="text-align:right;">
+        <div class="pred-value" style="color:${clr};">${pred}%</div>
+        <div class="pred-status" style="color:${clr};">${icon}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('predictivePanel').innerHTML = '<div class="card-title" style="margin-bottom:12px;">Predicted Next Month Values</div>' + html;
+}
+
+function buildRadar(entries) {
+  const chapters = ['QPS','COP','MOM','HIC','FMS'];
+  const months6 = getLast6Months();
+  const lastM = months6[months6.length-1];
+  const prevM = months6[months6.length-2];
+
+  function chCompliance(ch, m, y) {
+    const inds = INDICATORS.filter(i=>i.nabh===ch).map(i=>i.id);
+    const mes = entries.filter(e=>inds.includes(e.indicatorId)&&e.month===m&&e.year===y);
+    if(!mes.length) return 0;
+    return Math.round(mes.filter(e=>e.status==='Compliant').length/mes.length*100);
+  }
+
+  const current = chapters.map(ch=>chCompliance(ch,lastM.m,lastM.y));
+  const previous = chapters.map(ch=>chCompliance(ch,prevM.m,prevM.y));
+
+  destroyChart('ac-radar');
+  chartInstances['ac-radar'] = new Chart(document.getElementById('ac-radar'), {
+    type:'radar',
+    data:{
+      labels: chapters.map(c=>chapterName(c).split(' ').slice(0,3).join(' ')),
+      datasets:[
+        {label:`${MONTHS[lastM.m-1]} (Current)`,data:current,borderColor:'#1a237e',backgroundColor:'rgba(26,35,126,0.15)',pointBackgroundColor:'#1a237e'},
+        {label:`${MONTHS[prevM.m-1]} (Previous)`,data:previous,borderColor:'#c62828',backgroundColor:'rgba(198,40,40,0.1)',pointBackgroundColor:'#c62828',borderDash:[4,4]}
+      ]
+    },
+    options:{responsive:true,scales:{r:{min:0,max:100,ticks:{stepSize:20}}},plugins:{legend:{position:'bottom'}}}
+  });
+
+  // Progress bars
+  document.getElementById('nabhProgressBars').innerHTML = chapters.map((ch,i) => {
+    const cur = current[i];
+    const prev = previous[i];
+    const delta = cur - prev;
+    return `<div style="margin-bottom:16px;">
+      <div class="flex justify-between" style="margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:700;">${ch} — ${chapterName(ch)}</span>
+        <span style="font-size:13px;font-weight:700;color:${cur>=85?'var(--green)':cur>=70?'var(--amber)':'var(--red)'};">${cur}% <span style="font-size:11px;color:${delta>=0?'var(--green)':'var(--red)'};">${delta>=0?'↑':'↓'}${Math.abs(delta)}%</span></span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${cur}%;background:${cur>=85?'var(--green)':cur>=70?'var(--amber)':'var(--red)'};" ></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportAnalyticsCSV() {
+  const entries = ls('cqi_entries') || [];
+  exportCSV();
+}
+
+// ═══════════════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════════════
+function initReports() {
+  document.getElementById('rptDate').textContent = new Date().toLocaleString('en-IN');
+  document.getElementById('rptBy').textContent = currentUser?.username || '—';
+  generateReport();
+}
+
+function generateReport() {
+  const entries = ls('cqi_entries') || [];
+  const month = parseInt(document.getElementById('rptMonth').value) || null;
+  const year = parseInt(document.getElementById('rptYear').value) || null;
+  const type = document.getElementById('rptType').value;
+
+  let filtered = entries;
+  if(month) filtered = filtered.filter(e=>e.month===month);
+  if(year) filtered = filtered.filter(e=>e.year===year);
+
+  document.getElementById('rptSubtitle').textContent = `Cardiology Department | ${type==='monthly'?'Monthly Summary':(type==='dept'?'Department-wise':'Indicator Trend')} Report | ${month?MONTH_NAMES[month-1]:''} ${year||'All Years'}`;
+
+  let html = '';
+  if(type==='monthly') {
+    html = `<div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Indicator</th><th>NABH</th><th>Month</th><th>Value</th><th>Target</th><th>Status</th><th>Entered By</th></tr></thead>
+        <tbody>${filtered.sort((a,b)=>a.indicatorId-b.indicatorId).map((e,i)=>`
+          <tr class="row-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">
+            <td>${i+1}</td>
+            <td>${sanitize(e.indicatorName)}</td>
+            <td><span class="badge badge-blue">${INDICATORS.find(x=>x.id===e.indicatorId)?.nabh||'—'}</span></td>
+            <td>${MONTHS[e.month-1]} ${e.year}</td>
+            <td style="font-weight:700;font-family:'IBM Plex Mono',monospace;">${e.value}%</td>
+            <td>${e.direction==='gte'?'≥':'≤'}${e.target}%</td>
+            <td><span class="badge badge-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}">${e.status}</span></td>
+            <td>${sanitize(e.enteredBy)}</td>
+          </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text-muted);">No data</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  } else if(type==='dept') {
+    const byMonth = {};
+    filtered.forEach(e => {
+      const k = `${MONTHS[e.month-1]} ${e.year}`;
+      if(!byMonth[k]) byMonth[k] = {total:0,compliant:0};
+      byMonth[k].total++;
+      if(e.status==='Compliant') byMonth[k].compliant++;
+    });
+    html = `<div class="table-wrap"><table><thead><tr><th>Period</th><th>Total Entries</th><th>Compliant</th><th>Compliance %</th></tr></thead><tbody>
+      ${Object.entries(byMonth).map(([k,v])=>`<tr><td>${k}</td><td>${v.total}</td><td>${v.compliant}</td><td style="font-weight:700;">${Math.round(v.compliant/v.total*100)}%</td></tr>`).join('')}
+    </tbody></table></div>`;
+  } else {
+    html = `<div class="table-wrap"><table><thead><tr><th>Indicator</th>${getLast6Months().map(({m,y})=>`<th>${MONTHS[m-1]} ${y}</th>`).join('')}</tr></thead><tbody>
+      ${INDICATORS.map(ind=>`<tr><td style="font-weight:600;">${ind.name.substring(0,35)}</td>
+        ${getLast6Months().map(({m,y})=>{const e=entries.find(x=>x.indicatorId===ind.id&&x.month===m&&x.year===y);return e?`<td class="row-${e.status==='Compliant'?'green':e.status==='Near Threshold'?'amber':'red'}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;">${e.value}%</td>`:'<td style="color:#999;">—</td>';}).join('')}
+      </tr>`).join('')}
+    </tbody></table></div>`;
+  }
+
+  document.getElementById('reportContent').innerHTML = html;
+  logAudit('Report Generated', `${type} report for ${month?MONTH_NAMES[month-1]:'all months'} ${year||''}`);
+}
+
+// ═══════════════════════════════════════════════
+// AUDIT
+// ═══════════════════════════════════════════════
+function renderAuditTable() {
+  const logs = ls('cqi_audit') || [];
+  const q = document.getElementById('auditSearch').value.toLowerCase();
+  const fa = document.getElementById('auditFilterAction').value;
+
+  const filtered = logs.filter(l => {
+    if(fa && l.action!==fa) return false;
+    if(q && !l.user.toLowerCase().includes(q) && !l.action.toLowerCase().includes(q) && !l.details.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.querySelector('#auditTable tbody');
+  tbody.innerHTML = filtered.map((l,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;">${new Date(l.timestamp).toLocaleString('en-IN')}</td>
+      <td style="font-weight:600;">${sanitize(l.user)}</td>
+      <td><span class="badge badge-blue">${sanitize(l.role)}</span></td>
+      <td class="audit-action">${sanitize(l.action)}</td>
+      <td style="color:var(--text-muted);font-size:12px;">${sanitize(l.details)}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No audit logs</td></tr>';
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function renderSettings() {
+  // Benchmarks
+  const tbody = document.querySelector('#benchmarkTable tbody');
+  tbody.innerHTML = INDICATORS.map(ind=>`
+    <tr>
+      <td style="font-size:12px;">${ind.name.substring(0,45)}${ind.name.length>45?'...':''}</td>
+      <td><input type="number" value="${ind.target}" style="width:70px;padding:5px 8px;border:2px solid var(--border);border-radius:6px;font-family:inherit;outline:none;" id="bench_${ind.id}" step="0.1"></td>
+      <td><select style="padding:5px 8px;border:2px solid var(--border);border-radius:6px;font-family:inherit;outline:none;" id="dir_${ind.id}">
+        <option value="gte" ${ind.direction==='gte'?'selected':''}>≥ (Higher is better)</option>
+        <option value="lte" ${ind.direction==='lte'?'selected':''}>≤ (Lower is better)</option>
+      </select></td>
+      <td><button class="btn btn-primary btn-sm" onclick="saveBenchmark(${ind.id})">Save</button></td>
+    </tr>`).join('');
+
+  // Users
+  const users = ls('cqi_users') || DEMO_USERS;
+  const ut = document.querySelector('#userTable tbody');
+  ut.innerHTML = users.map(u=>`
+    <tr>
+      <td style="font-weight:600;">${sanitize(u.username)}</td>
+      <td><span class="badge badge-blue">${sanitize(u.role)}</span></td>
+      <td><span class="badge badge-${u.active?'green':'red'}">${u.active?'Active':'Inactive'}</span></td>
+      <td><button class="btn btn-sm btn-${u.active?'amber':'success'}" onclick="toggleUser('${u.username}')">${u.active?'Deactivate':'Activate'}</button></td>
+    </tr>`).join('');
+}
+
+function saveBenchmark(id) {
+  const ind = INDICATORS.find(i=>i.id===id);
+  const val = parseFloat(document.getElementById('bench_'+id).value);
+  const dir = document.getElementById('dir_'+id).value;
+  if(!isNaN(val)) {
+    ind.target = val;
+    ind.direction = dir;
+    logAudit('Edit', `Benchmark for "${ind.name}" updated to ${dir}${val}%`);
+    alert('Benchmark saved!');
+  }
+}
+
+function saveHospitalSettings() {
+  const name = sanitize(document.getElementById('setHospitalName').value.trim());
+  ls('cqi_hospital', name);
+  document.getElementById('hospitalNameHeader').textContent = `${name} | NABH 6th Edition | Cardiology Quality Indicators`;
+  document.getElementById('rptHospitalName').textContent = `${name}, Cardiology`;
+  logAudit('Edit', `Hospital name changed to: ${name}`);
+  alert('Settings saved!');
+}
+
+function toggleUser(username) {
+  const users = ls('cqi_users') || DEMO_USERS;
+  const u = users.find(x=>x.username===username);
+  if(u) { u.active = !u.active; ls('cqi_users', users); logAudit('Edit', `User ${username} ${u.active?'activated':'deactivated'}`); renderSettings(); }
+}
+
+function showAddUserModal() { document.getElementById('addUserModal').classList.add('show'); }
+
+function addUser() {
+  const u = sanitize(document.getElementById('newUsername').value.trim());
+  const p = document.getElementById('newUserPass').value;
+  const r = document.getElementById('newUserRole').value;
+  if(!u||!p) { alert('Please fill all fields.'); return; }
+  const users = ls('cqi_users') || DEMO_USERS;
+  if(users.find(x=>x.username===u)) { alert('Username already exists.'); return; }
+  users.push({username:u, password:p, role:r, active:true});
+  ls('cqi_users', users);
+  logAudit('Edit', `New user added: ${u} (${r})`);
+  document.getElementById('addUserModal').classList.remove('show');
+  renderSettings();
+}
+
+function changePassword() {
+  const old = document.getElementById('oldPass').value;
+  const n = document.getElementById('newPass').value;
+  const c = document.getElementById('confirmPass').value;
+  const msgEl = document.getElementById('pwdMsg');
+  if(old !== currentUser.password) { msgEl.style.color='var(--red)'; msgEl.textContent='❌ Current password incorrect.'; return; }
+  if(n !== c) { msgEl.style.color='var(--red)'; msgEl.textContent='❌ Passwords do not match.'; return; }
+  if(n.length < 6) { msgEl.style.color='var(--red)'; msgEl.textContent='❌ Minimum 6 characters required.'; return; }
+  const users = ls('cqi_users') || DEMO_USERS;
+  const u = users.find(x=>x.username===currentUser.username);
+  if(u) { u.password = n; currentUser.password = n; ls('cqi_users', users); }
+  msgEl.style.color='var(--green)'; msgEl.textContent='✅ Password updated!';
+  logAudit('Edit', 'Password changed');
+  document.getElementById('oldPass').value=''; document.getElementById('newPass').value=''; document.getElementById('confirmPass').value='';
+}
+
+function resetDemoData() {
+  if(!confirm('This will delete ALL current data and reset to demo. Continue?')) return;
+  ls('cqi_entries', generateDemoData());
+  ls('cqi_adr', []);
+  ls('cqi_audit', []);
+  ls('cqi_nabh', NABH_STANDARDS.map(s=>({...s,status:'Compliant',lastAudit:'2025-03-15'})));
+  ls('cqi_attempts', {});
+  logAudit('Edit', 'System reset to demo data');
+  alert('✅ Demo data restored!');
+  showPage('dashboard');
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
